@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NBA Project</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+  :root{
+    --navy: #0B1B33;
+    --navy-deep: #060D1C;
+    --wood: #C9852E;
+    --red: #D93A2B;
+    --chalk: #EDE7D9;
+    --ink: #171A21;
+    --mist: #7C8798;
+
+    --bg: var(--chalk);
+    --text: var(--ink);
+    --card-bg: #ffffff;
+    --header-bg: var(--navy);
+    --header-text: #ffffff;
+    --border: rgba(23,26,33,0.08);
+  }
+
+  body.dark-mode{
+    --bg: #0E1626;
+    --text: #EDE7D9;
+    --card-bg: #17223A;
+    --header-bg: var(--navy-deep);
+    --header-text: #EDE7D9;
+    --border: rgba(237,231,217,0.1);
+  }
+
+  *{ box-sizing: border-box; }
+
+  body{
+    font-family: 'Inter', sans-serif;
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    transition: background .35s ease, color .35s ease;
+  }
+
+  h1,h2,h3,h4{
+    font-family: 'Anton', sans-serif;
+    letter-spacing: .5px;
+    font-weight: 400;
+  }
+
+  a{ color: inherit; }
+
+  /* HEADER */
+  header{
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--header-bg);
+    color: var(--header-text);
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 2px 12px rgba(0,0,0,.2);
+    transition: background .35s ease;
+  }
+  .brand{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Anton', sans-serif;
+    font-size: 1.4em;
+    letter-spacing: 1px;
+  }
+  .brand .ball{
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #f2914a, var(--wood));
+    position: relative;
+    box-shadow: inset 0 0 0 2px rgba(0,0,0,.25);
+  }
+  .brand .ball::before, .brand .ball::after{
+    content:"";
+    position:absolute; inset:0;
+    border-radius: 50%;
+  }
+  .brand .ball::before{ box-shadow: inset 0 0 0 1px rgba(0,0,0,.3); }
+
+  nav{
+    display: flex;
+    gap: 22px;
+    flex-wrap: wrap;
+  }
+  nav a{
+    text-decoration: none;
+    font-weight: 600;
+    font-size: .92em;
+    letter-spacing: .4px;
+    text-transform: uppercase;
+    padding-bottom: 4px;
+    border-bottom: 2px solid transparent;
+    transition: border-color .2s ease, opacity .2s ease;
+    opacity: .85;
+  }
+  nav a:hover{ opacity: 1; border-color: var(--wood); }
+
+  /* HERO */
+  .hero{
+    position: relative;
+    background: linear-gradient(180deg, var(--navy), var(--navy-deep));
+    color: #fff;
+    padding: 90px 24px 70px;
+    text-align: center;
+    overflow: hidden;
+  }
+  .hero::before{
+    content:"";
+    position:absolute; inset:0;
+    background-image:
+      repeating-linear-gradient(90deg, rgba(255,255,255,.05) 0 2px, transparent 2px 90px);
+    opacity:.5;
+  }
+  .hero .arc{
+    position:absolute;
+    width: 480px; height: 480px;
+    border: 2px solid rgba(255,255,255,.08);
+    border-radius: 50%;
+    left: 50%; top: -240px;
+    transform: translateX(-50%);
+  }
+  .hero-content{ position: relative; z-index: 1; }
+  .eyebrow{
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 3px;
+    font-size: .78em;
+    color: var(--wood);
+    text-transform: uppercase;
+    margin: 0 0 10px;
+  }
+  .hero h1{
+    font-size: clamp(2.6em, 7vw, 5em);
+    margin: 0 0 14px;
+    line-height: .95;
+  }
+  .hero p{
+    max-width: 560px;
+    margin: 0 auto;
+    color: rgba(255,255,255,.75);
+    font-size: 1.05em;
+  }
+
+  /* SECTIONS */
+  section{ padding: 60px 24px; max-width: 1200px; margin: 0 auto; }
+  .section-head{ text-align: center; margin-bottom: 36px; }
+  .section-head .eyebrow{ color: var(--red); }
+  .section-head h2{ font-size: 2.2em; margin: 4px 0 8px; }
+  .section-head p{ color: var(--mist); max-width: 520px; margin: 0 auto; }
+
+  .reveal{ opacity: 0; transform: translateY(24px); transition: opacity .6s ease, transform .6s ease; }
+  .reveal.in-view{ opacity: 1; transform: translateY(0); }
+
+  /* CONTROLS: LED search + conference tabs */
+  .controls{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 40px;
+  }
+  .led-search{
+    background: var(--navy-deep);
+    border-radius: 8px;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.06);
+  }
+  .led-search i{ color: var(--red); }
+  .led-search input{
+    background: transparent;
+    border: none;
+    outline: none;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--red);
+    text-shadow: 0 0 8px rgba(217,58,43,.6);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-size: .95em;
+    width: 220px;
+  }
+  .led-search input::placeholder{ color: rgba(217,58,43,.45); }
+
+  .tabs{ display: flex; gap: 8px; }
+  .tab-btn{
+    border: 1px solid var(--border);
+    background: var(--card-bg);
+    color: var(--text);
+    padding: 9px 18px;
+    border-radius: 30px;
+    font-weight: 600;
+    font-size: .85em;
+    cursor: pointer;
+    transition: background .2s ease, color .2s ease, transform .15s ease;
+  }
+  .tab-btn:hover{ transform: translateY(-1px); }
+  .tab-btn.active{ background: var(--wood); color: #fff; border-color: var(--wood); }
+
+  .conference{ margin-bottom: 44px; }
+  .conference h3.conf-title{
+    color: var(--wood);
+    font-size: 1.6em;
+    border-bottom: 2px solid var(--border);
+    padding-bottom: 10px;
+    margin-bottom: 22px;
+  }
+  .division{ margin-bottom: 28px; }
+  .division h4{
+    font-family: 'JetBrains Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    font-size: .8em;
+    color: var(--mist);
+    margin-bottom: 14px;
+  }
+  .team-cards{
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 16px;
+  }
+  .team-card{
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 10px 14px;
+    text-align: center;
+    cursor: pointer;
+    transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+  }
+  .team-card:hover{
+    transform: translateY(-5px);
+    box-shadow: 0 10px 24px rgba(0,0,0,.12);
+    border-color: var(--wood);
+  }
+  .team-card img{
+    width: 64px; height: 64px;
+    object-fit: contain;
+    margin-bottom: 10px;
+  }
+  .team-card h5{
+    margin: 0;
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: .88em;
+  }
+  .team-card.hidden{ display: none; }
+
+  /* NOTICIAS */
+  .news-grid{
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+  }
+  .news-card{
+    background: var(--card-bg);
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    transition: transform .2s ease, box-shadow .2s ease;
+  }
+  .news-card:hover{ transform: translateY(-4px); box-shadow: 0 12px 28px rgba(0,0,0,.14); }
+  .news-card img{ width: 100%; height: 160px; object-fit: cover; display: block; }
+  .news-card .body{ padding: 16px; }
+  .news-card .team-tag{
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .72em;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--red);
+  }
+  .news-card h4{ margin: 8px 0 8px; font-size: 1.1em; }
+  .news-card p{ margin: 0; color: var(--mist); font-size: .9em; line-height: 1.5; }
+
+  /* CONTATO */
+  .contact-box{
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 34px;
+    text-align: center;
+  }
+  .contact-box .socials{ display: flex; gap: 18px; justify-content: center; margin-top: 18px; }
+  .contact-box .socials a{
+    width: 42px; height: 42px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    transition: background .2s ease, transform .2s ease;
+    text-decoration: none;
+  }
+  .contact-box .socials a:hover{ background: var(--wood); color: #fff; transform: translateY(-3px); }
+
+  /* FOOTER */
+  footer{
+    background: var(--header-bg);
+    color: rgba(255,255,255,.75);
+    text-align: center;
+    padding: 22px;
+    font-size: .85em;
+    transition: background .35s ease;
+  }
+
+  /* MODAL */
+  .modal-overlay{
+    position: fixed; inset: 0;
+    background: rgba(6,13,28,.6);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    padding: 20px;
+  }
+  .modal-overlay.open{ display: flex; }
+  .modal-box{
+    background: var(--card-bg);
+    color: var(--text);
+    border-radius: 16px;
+    max-width: 380px;
+    width: 100%;
+    padding: 30px;
+    position: relative;
+    text-align: center;
+    animation: pop .25s ease;
+  }
+  @keyframes pop{ from{ transform: scale(.9); opacity:0; } to{ transform: scale(1); opacity:1; } }
+  .modal-box img{ width: 90px; height: 90px; object-fit: contain; margin-bottom: 14px; }
+  .modal-box h3{ margin: 0 0 6px; font-size: 1.6em; }
+  .modal-box .tag{
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .72em;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--wood);
+    margin-bottom: 14px;
+  }
+  .modal-box .note{ color: var(--mist); font-size: .88em; line-height: 1.5; }
+  .modal-close{
+    position: absolute; top: 14px; right: 16px;
+    background: none; border: none;
+    font-size: 1.4em; cursor: pointer;
+    color: var(--mist);
+  }
+
+  /* DARK MODE TOGGLE */
+  .theme-toggle{
+    position: fixed;
+    bottom: 24px; right: 24px;
+    width: 52px; height: 52px;
+    border-radius: 50%;
+    border: none;
+    background: var(--wood);
+    color: #fff;
+    font-size: 1.2em;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(0,0,0,.25);
+    z-index: 150;
+    transition: transform .2s ease;
+  }
+  .theme-toggle:hover{ transform: scale(1.08); }
+
+  @media (max-width: 640px){
+    header{ flex-direction: column; gap: 12px; }
+    nav{ justify-content: center; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand"><span class="ball"></span> NBA Project</div>
+  <nav>
+    <a href="#inicio">Início</a>
+    <a href="#times">Times</a>
+    <a href="#noticias">Notícias</a>
+    <a href="#contato">Contato</a>
+  </nav>
+</header>
+
+<section class="hero" id="inicio">
+  <div class="arc"></div>
+  <div class="hero-content">
+    <p class="eyebrow">Temporada 2025-26</p>
+    <h1>NBA PROJECT</h1>
+    <p>Times, conferências e notícias da liga em um só lugar — pesquise, filtre e explore cada franquia.</p>
+  </div>
+</section>
+
+<section id="sobre">
+  <div class="section-head reveal">
+    <p class="eyebrow">Sobre</p>
+    <h2>O projeto</h2>
+    <p>Este projeto reúne informações sobre as 30 franquias da NBA, organizadas por conferência e divisão, com busca instantânea e notícias das equipes.</p>
+  </div>
+</section>
+
+<section id="times">
+  <div class="section-head reveal">
+    <p class="eyebrow">Franquias</p>
+    <h2>Times da Liga</h2>
+    <p>Use a busca ou os filtros abaixo para encontrar um time. Clique em um card para ver detalhes.</p>
+  </div>
+
+  <div class="controls reveal">
+    <div class="led-search">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input type="text" id="teamSearch" placeholder="Buscar time...">
+    </div>
+    <div class="tabs" id="confTabs">
+      <button class="tab-btn active" data-conf="todos">Todos</button>
+      <button class="tab-btn" data-conf="leste">Leste</button>
+      <button class="tab-btn" data-conf="oeste">Oeste</button>
+    </div>
+  </div>
+
+  <div class="conference reveal" data-conf="leste">
+    <h3 class="conf-title">Conferência Leste</h3>
+
+    <div class="division">
+      <h4>Divisão Atlântico</h4>
+      <div class="team-cards">
+        <div class="team-card" data-conf="leste" data-div="Atlântico" data-team="Celtics">
+          <img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/bos.png&h=200&w=200" alt="Boston Celtics">
+          <h5>Celtics</h5>
+        </div>
+        <div class="team-card" data-conf="leste" data-div="Atlântico" data-team="Nets">
+          <img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/bkn.png&scale=crop&cquality=40&location=origin&w=80&h=80" alt="Brooklyn Nets">
+          <h5>Nets</h5>
+        </div>
+        <div class="team-card" data-conf="leste" data-div="Atlântico" data-team="Knicks">
+          <img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/ny.png&scale=crop&cquality=40&location=origin&w=80&h=80" alt="New York Knicks">
+          <h5>Knicks</h5>
+        </div>
+        <div class="team-card" data-conf="leste" data-div="Atlântico" data-team="76ers">
+          <img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/phi.png&scale=crop&cquality=40&location=origin&w=80&h=80" alt="Philadelphia 76ers">
+          <h5>76ers</h5>
+        </div>
+        <div class="team-card" data-conf="leste" data-div="Atlântico" data-team="Raptors">
+          <img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/tor.png&scale=crop&cquality=40&location=origin&w=80&h=80" alt="Toronto Raptors">
+          <h5>Raptors</h5>
+        </div>
+      </div>
+    </div>
+
+    <div class="division">
+      <h4>Divisão Central</h4>
+      <div class="team-cards">
+        <div class="team-card" data-conf="leste" data-div="Central" data-team="Bucks">
+          <img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/mil.png&scale=crop&cquality=40&location=origin&w=80&h=80" alt="Milwaukee Bucks">
+          <h5>Bucks</h5>
+        </div>
+        <div class="team-card" data-conf="leste" data-div="Central" data-team="Bulls">
+          <img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/chi.png&scale=crop&cquality=40&location=origin&w=80&h=80" alt="Chicago Bulls">
+          <h5>Bulls</h5>
+        </div>
+        <div class="team-card" data-conf="leste" data-div="Central" data-team="Cavaliers">
+          <img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/cle.png&scale=crop&cquality=40&location=origin&w=80&h=80" alt="Cleveland Cavaliers">
+          <h5>Cavaliers</h5>
+        </div>
+        <div class="team-card" data-conf="leste" data-div="Central" data-team="Pacers">
+          <img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/ind.png&scale=crop&cquality=40&location=origin&w=80&h=80" alt="Indiana Pacers">
+          <h5>Pacers</h5>
+        </div>
+        <div class="team-card" data-conf="leste" data-div="Central" data-team="Pistons">
+          <img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/det.png&scale=crop&cquality=40&location=origin&w=80&h=80" alt="Detroit Pistons">
+          <h5>Pistons</h5>
+        </div>
+      </div>
+    </div>
+
+    <div class="division">
+      <h4>Divisão Sudeste</h4>
+      <div class="team-cards">
+        <div class="team-card" data-conf="leste" data-div="Sudeste" data-team="Hawks">
+          <img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/atl.png&scale=crop&cquality=40&location=origin&w=80&h=80" alt="Atlanta Hawks">
+          <h5>Hawks</h5>
+        </div>
+        <div class="team-card" data-conf="leste" data-div="Sudeste" data-team="Hornets">
+          <img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/cha.png&scale=crop&cquality=40&location=origin&w=80&h=80" alt="Charlotte Hornets">
+          <h5>Hornets</h5>
+        </div>
+        <div class="team-card" data-conf="leste" data-div="Sudeste" data-team="Heat">
+          <img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/mia.png&scale=crop&cquality=40&location=origin&w=80&h=80" alt="Miami Heat">
+          <h5>Heat</h5>
+        </div>
+        <div class="team-card" data-conf="leste" data-div="Sudeste" data-team="Magic">
+          <img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/orl.png&scale=crop&cquality=40&location=origin&w=80&h=80" alt="Orlando Magic">
+          <h5>Magic</h5>
+        </div>
+        <div class="team-card" data-conf="leste" data-div="Sudeste" data-team="Wizards">
+          <img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/wsh.png&scale=crop&cquality=40&location=origin&w=80&h=80" alt="Washington Wizards">
+          <h5>Wizards</h5>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="conference reveal" data-conf="oeste">
+    <h3 class="conf-title">Conferência Oeste</h3>
+
+    <div class="division">
+      <h4>Divisão Noroeste</h4>
+      <div class="team-cards">
+        <div class="team-card" data-conf="oeste" data-div="Noroeste" data-team="Nuggets">
+          <img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/den.png&h=200&w=200" alt="Denver Nuggets">
+          <h5>Nuggets</h5>
+        </div>
+        <div class="team-card" data-conf="oeste" data-div="Noroeste" data-team="Timberwolves">
+          <img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/min.png&scale=crop&cquality=40&location=origin&w=80&h=80" alt="Minnesota Timberwolves">
+          <h5>Timberwolves</h5>
+        </div>
+        <div class="team-card" data-conf="oeste" data-div="Noroeste" data-team="Thunder">
+          <img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/okc.png&scale=crop&cquality=40&location=origin&w=80&h=80" alt="Oklahoma City Thunder">
+          <h5>Thunder</h5>
+        </div>
+        <div class="team-card" data-conf="oeste" data-div="Noroeste" data-team="Trail Blazers">
+          <img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/por.png&scale=crop&cquality=40&location=origin&w=80&h=80" alt="Portland Trail Blazers">
+          <h5>Trail Blazers</h5>
+        </div>
+        <div class="team-card" data-conf="oeste" data-div="Noroeste" data-team="Jazz">
+          <img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/utah.png&h=200&w=200" alt="Utah Jazz">
+          <h5>Jazz</h5>
+        </div>
+      </div>
+    </div>
+
+    <div class="division">
+      <h4>Divisão Pacífico</h4>
+      <div class="team-cards">
+        <div class="team-card" data-conf="oeste" data-div="Pacífico" data-team="Warriors">
+          <img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/gs.png&h=200&w=200" alt="Golden State Warriors">
+          <h5>Warriors</h5>
+        </div>
+        <div class="team-card" data-conf="oeste" data-div="Pacífico" data-team="Clippers">
+          <img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/lac.png&h=200&w=200" alt="Los Angeles Clippers">
+          <h5>Clippers</h5>
+        </div>
+        <div class="team-card" data-conf="oeste" data-div="Pacífico" data-team="Lakers">
+          <img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/lal.png&scale=crop&cquality=40&location=origin&w=80&h=80" alt="Los Angeles Lakers">
+          <h5>Lakers</h5>
+        </div>
+        <div class="team-card" data-conf="oeste" data-div="Pacífico" data-team="Suns">
+          <img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/phx.png&h=200&w=200" alt="Phoenix Suns">
+          <h5>Suns</h5>
+        </div>
+        <div class="team-card" data-conf="oeste" data-div="Pacífico" data-team="Kings">
+          <img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/sac.png&scale=crop&cquality=40&location=origin&w=80&h=80" alt="Sacramento Kings">
+          <h5>Kings</h5>
+        </div>
+      </div>
+    </div>
+
+    <div class="division">
+      <h4>Divisão Sudoeste</h4>
+      <div class="team-cards">
+        <div class="team-card" data-conf="oeste" data-div="Sudoeste" data-team="Mavericks">
+          <img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/dal.png&h=200&w=200" alt="Dallas Mavericks">
+          <h5>Mavericks</h5>
+        </div>
+        <div class="team-card" data-conf="oeste" data-div="Sudoeste" data-team="Rockets">
+          <img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/hou.png&h=200&w=200" alt="Houston Rockets">
+          <h5>Rockets</h5>
+        </div>
+        <div class="team-card" data-conf="oeste" data-div="Sudoeste" data-team="Grizzlies">
+          <img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/mem.png&h=200&w=200" alt="Memphis Grizzlies">
+          <h5>Grizzlies</h5>
+        </div>
+        <div class="team-card" data-conf="oeste" data-div="Sudoeste" data-team="Pelicans">
+          <img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/no.png&scale=crop&cquality=40&location=origin&w=80&h=80" alt="New Orleans Pelicans">
+          <h5>Pelicans</h5>
+        </div>
+        <div class="team-card" data-conf="oeste" data-div="Sudoeste" data-team="Spurs">
+          <img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/sa.png&h=200&w=200" alt="San Antonio Spurs">
+          <h5>Spurs</h5>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p id="noResults" style="text-align:center; color:var(--mist); display:none;">Nenhum time encontrado.</p>
+</section>
+
+<section id="noticias">
+  <div class="section-head reveal">
+    <p class="eyebrow">Atualidades</p>
+    <h2>Notícias das Equipes</h2>
+    <p>Últimas manchetes envolvendo os principais times da liga.</p>
+  </div>
+  <div class="news-grid reveal" id="newsContainer"></div>
+</section>
+
+<section id="contato">
+  <div class="section-head reveal">
+    <p class="eyebrow">Fale conosco</p>
+    <h2>Contato</h2>
+  </div>
+  <div class="contact-box reveal">
+    <p>Dúvidas, sugestões ou correções sobre o projeto? Entre em contato pelas redes abaixo.</p>
+    <div class="socials">
+      <a href="https://facebook.com" target="_blank" rel="noopener"><i class="fab fa-facebook-f"></i></a>
+      <a href="https://twitter.com" target="_blank" rel="noopener"><i class="fab fa-twitter"></i></a>
+      <a href="https://instagram.com" target="_blank" rel="noopener"><i class="fab fa-instagram"></i></a>
+      <a href="https://linkedin.com" target="_blank" rel="noopener"><i class="fab fa-linkedin-in"></i></a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>&copy; 2026 NBA Project. Todos os direitos reservados.</p>
+</footer>
+
+<button class="theme-toggle" id="toggleDarkMode" aria-label="Alternar modo escuro"><i class="fa-solid fa-moon"></i></button>
+
+<div class="modal-overlay" id="teamModal">
+  <div class="modal-box">
+    <button class="modal-close" id="modalClose">&times;</button>
+    <img id="modalImg" src="" alt="">
+    <h3 id="modalTitle">Time</h3>
+    <p class="tag" id="modalTag">Conferência · Divisão</p>
+    <p class="note">Adicione aqui estatísticas reais do time: temporada atual, artilheiro, arena e histórico de títulos.</p>
+  </div>
+</div>
+
+<script>
+  // ---- Notícias (renderizadas dinamicamente) ----
+  const noticias = [
+    {
+      equipe: "Los Angeles Lakers",
+      titulo: "LeBron James lidera Lakers em vitória emocionante",
+      descricao: "LeBron marcou 39 pontos e ajudou os Lakers a vencerem em uma partida épica.",
+      imagem: "https://via.placeholder.com/300x180?text=Lakers"
+    },
+    {
+      equipe: "Golden State Warriors",
+      titulo: "Curry brilha com 50 pontos contra os Celtics",
+      descricao: "Stephen Curry continua mostrando por que é um dos melhores da história.",
+      imagem: "https://via.placeholder.com/300x180?text=Warriors"
+    },
+    {
+      equipe: "Miami Heat",
+      titulo: "Jimmy Butler fala sobre a nova temporada",
+      descricao: "O astro do Heat compartilha suas expectativas para o futuro do time.",
+      imagem: "https://via.placeholder.com/300x180?text=Heat"
+    }
+  ];
+
+  const newsContainer = document.getElementById('newsContainer');
+  noticias.forEach(n => {
+    newsContainer.innerHTML += `
+      <div class="news-card">
+        <img src="${n.imagem}" alt="${n.equipe}">
+        <div class="body">
+          <p class="team-tag">${n.equipe}</p>
+          <h4>${n.titulo}</h4>
+          <p>${n.descricao}</p>
+        </div>
+      </div>`;
+  });
+
+  // ---- Busca + filtro por conferência (única fonte de verdade) ----
+  const searchInput = document.getElementById('teamSearch');
+  const tabButtons = document.querySelectorAll('.tab-btn');
+  const teamCards = document.querySelectorAll('.team-card');
+  const noResults = document.getElementById('noResults');
+  let activeConf = 'todos';
+
+  function applyFilters(){
+    const term = searchInput.value.trim().toUpperCase();
+    let visibleCount = 0;
+
+    teamCards.forEach(card => {
+      const name = card.dataset.team.toUpperCase();
+      const conf = card.dataset.conf;
+      const matchesSearch = name.includes(term);
+      const matchesConf = activeConf === 'todos' || conf === activeConf;
+      const show = matchesSearch && matchesConf;
+      card.classList.toggle('hidden', !show);
+      if (show) visibleCount++;
+    });
+
+    document.querySelectorAll('.conference').forEach(conf => {
+      const isActiveConf = activeConf === 'todos' || conf.dataset.conf === activeConf;
+      conf.style.display = isActiveConf ? '' : 'none';
+    });
+
+    document.querySelectorAll('.division').forEach(div => {
+      const anyVisible = [...div.querySelectorAll('.team-card')].some(c => !c.classList.contains('hidden'));
+      div.style.display = anyVisible ? '' : 'none';
+    });
+
+    noResults.style.display = visibleCount === 0 ? 'block' : 'none';
+  }
+
+  searchInput.addEventListener('keyup', applyFilters);
+
+  tabButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      tabButtons.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeConf = btn.dataset.conf;
+      applyFilters();
+    });
+  });
+
+  // ---- Modal ----
+  const modal = document.getElementById('teamModal');
+  const modalImg = document.getElementById('modalImg');
+  const modalTitle = document.getElementById('modalTitle');
+  const modalTag = document.getElementById('modalTag');
+
+  teamCards.forEach(card => {
+    card.addEventListener('click', () => {
+      const img = card.querySelector('img');
+      modalImg.src = img.src;
+      modalImg.alt = img.alt;
+      modalTitle.textContent = card.dataset.team;
+      modalTag.textContent = `Conferência ${card.dataset.conf === 'leste' ? 'Leste' : 'Oeste'} · Divisão ${card.dataset.div}`;
+      modal.classList.add('open');
+    });
+  });
+
+  document.getElementById('modalClose').addEventListener('click', () => modal.classList.remove('open'));
+  modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('open'); });
+
+  // ---- Modo escuro (com persistência) ----
+  const toggleBtn = document.getElementById('toggleDarkMode');
+  const applyTheme = dark => {
+    document.body.classList.toggle('dark-mode', dark);
+    toggleBtn.innerHTML = dark ? '<i class="fa-solid fa-sun"></i>' : '<i class="fa-solid fa-moon"></i>';
+  };
+  applyTheme(localStorage.getItem('nbaTheme') === 'dark');
+  toggleBtn.addEventListener('click', () => {
+    const isDark = !document.body.classList.contains('dark-mode');
+    applyTheme(isDark);
+    localStorage.setItem('nbaTheme', isDark ? 'dark' : 'light');
+  });
+
+  // ---- Navegação suave ----
+  document.querySelectorAll('nav a').forEach(anchor => {
+    anchor.addEventListener('click', function(e){
+      e.preventDefault();
+      document.querySelector(this.getAttribute('href')).scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+
+  // ---- Revelação ao rolar ----
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting){
+        entry.target.classList.add('in-view');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.15 });
+  revealEls.forEach(el => io.observe(el));
+</script>
+
+</body>
+</html>
